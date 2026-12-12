@@ -1,0 +1,13 @@
+# Derleme çıktıları
+bin/
+obj/
+publish/
+Installer/Output/
+*.zip
+*.exe
+# API anahtarı: bunlar ASLA GitHub'a gitmesin
+api_key.txt
+Secret.g.cs
+appsettings.local.json
+.vs/
+*.user

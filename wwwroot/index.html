@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hector Futbol</title>
+<style>
+:root{
+ --bg:#080d12;--panel:#111923;--panel2:#182431;--panel3:#202e3b;
+ --tx:#edf2f7;--muted:#9aa9b8;--bd:#2b3b4b;--ac:#e6b94f;--ac2:#25b879;
+ color-scheme:dark;box-sizing:border-box;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:radial-gradient(ellipse at 50% -24%,#17382d 0%,#0b1218 46%,var(--bg) 82%);color:var(--tx);font-family:Inter,"Segoe UI",system-ui,sans-serif}
+body{padding-bottom:24px}
+h1{font-size:23px;letter-spacing:1px;margin:0;padding:17px 22px 15px;border-bottom:1px solid #30483c;background:linear-gradient(105deg,#0a1713,#142a21 55%,#101b22);box-shadow:0 8px 28px #0005;text-shadow:0 2px 18px #0009;position:sticky;top:0;z-index:20}
+h1 span{color:var(--ac)}
+h1 small{font-size:10px;color:#a9b8ae;font-weight:700;letter-spacing:2px;margin-left:10px}
+textarea{width:100%;font:inherit;color:var(--tx);background:#0e1720;border:1px solid var(--bd);border-radius:10px;padding:9px;resize:vertical}
+.wrap{display:flex;flex-wrap:wrap;align-items:flex-start;gap:16px;padding:16px;max-width:1800px;margin:auto}
+.side{flex:1 1 285px;max-width:390px;background:linear-gradient(155deg,#17232e,#101821 75%);border:1px solid #2b3b49;border-radius:17px;padding:15px;box-shadow:0 18px 45px #0005}
+.main{flex:4 1 600px;min-width:0;background:linear-gradient(145deg,#141e28,#101820);border:1px solid #2b3b49;border-radius:17px;padding:12px;box-shadow:0 18px 45px #0005}
+.tools{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:11px}
+button,select,input{font:inherit;color:var(--tx);background:#1a2733;border:1px solid #354656;border-radius:10px;padding:9px 11px;outline:none}
+select:focus,input:focus,textarea:focus{border-color:var(--ac);box-shadow:0 0 0 3px #e6b94f20}
+button{cursor:pointer;transition:transform .15s,border-color .15s,background .15s,box-shadow .15s}
+button:hover{transform:translateY(-1px);border-color:var(--ac);box-shadow:0 5px 16px #0003}
+button:disabled{opacity:.55;cursor:wait;transform:none}
+button.on{background:linear-gradient(135deg,#f0ca69,#d9a936);color:#172019;border-color:#f0ca69;font-weight:800}
+label{display:block;font-size:11px;font-weight:750;letter-spacing:.35px;color:#aebbc7;margin:13px 0 6px}
+.side select,.side input[type=text],.side input[type=number]{width:100%}
+.side textarea{background:#0d151d}
+svg{width:100%;height:auto;display:block;border-radius:14px;touch-action:none;background:#267b3d;box-shadow:0 14px 34px #0007;border:2px solid #345a43}
+.row{display:flex;gap:7px}.row>*{min-width:0}
+.bench{display:flex;flex-wrap:wrap;gap:10px;margin-top:10px}
+.bench>div{flex:1 1 240px;background:#17232d;border:1px solid #304151;border-radius:13px;padding:11px}
+.bl{display:flex;flex-wrap:wrap;gap:6px;margin-top:7px}
+.bl button{font-size:12px;padding:6px 9px;background:#202f3b}
+.bl button.on{background:var(--ac);color:#172019}
+.section-title{font-size:12px;font-weight:850;letter-spacing:.8px;color:#f1cb70;text-transform:uppercase;margin:2px 0 9px}
+.team-search-panel{padding:12px;margin:0 0 14px;background:linear-gradient(145deg,#1b2934,#121c25);border:1px solid #354858;border-radius:13px;box-shadow:inset 0 1px #ffffff08}
+.team-search-row{display:flex;gap:7px;align-items:center}
+.team-search-row input{flex:1;min-width:0}
+#teamResults{display:flex;flex-direction:column;gap:5px;max-height:240px;overflow:auto;margin-top:9px}
+.team-result{display:flex;align-items:center;gap:9px;text-align:left;width:100%;padding:7px 9px;background:#202f3b;border:1px solid #354858;border-radius:8px}
+.team-result img{width:27px;height:27px;object-fit:contain;background:#fff;border-radius:50%;padding:2px}
+.team-result.selected{border-color:#e8bf5b;background:#344333}
+.team-result small{display:block;color:var(--muted);font-size:10px}
+.team-actions{display:flex;gap:7px;margin-top:9px}
+.team-actions button{flex:1}
+#teamSearchStatus{font-size:11px;line-height:1.45;color:var(--muted);margin-top:8px;min-height:16px}
+#apiInfo{margin-top:8px;padding:8px;border-radius:10px;background:#0e1720;border:1px solid #263746}
+.hint{font-size:11px;line-height:1.5;color:var(--muted)}
+.side .primary{background:linear-gradient(135deg,#e8bf5b,#c99428);color:#172019;border-color:#e8bf5b;font-weight:800}
+@media(max-width:850px){.side{max-width:none;flex-basis:100%}.main{flex-basis:100%}}
+
+/* HECTOR FUTBOL — premium gece stadyumu teması */
+:root{
+ --bg:#030b18;--panel:#07172b;--panel2:#0b2038;--panel3:#102b49;
+ --tx:#f4f7fc;--muted:#a9bbd0;--bd:#234365;--ac:#ffc629;--ac2:#19b8e6;
+ color-scheme:dark;
+}
+html,body{
+ background:
+  radial-gradient(ellipse at 50% -12%,rgba(17,91,157,.42),transparent 43%),
+  radial-gradient(ellipse at 4% 34%,rgba(5,81,139,.18),transparent 32%),
+  linear-gradient(155deg,#06152a 0%,#030914 58%,#07172a 100%);
+ color:var(--tx);
+}
+body{padding-bottom:28px}
+h1{
+ position:sticky;top:0;z-index:20;
+ padding:19px 24px 17px;
+ color:#f8fbff;
+ border-bottom:1px solid rgba(49,170,255,.65);
+ background:
+  radial-gradient(ellipse at 15% 0%,rgba(31,145,230,.28),transparent 42%),
+  linear-gradient(100deg,#020916 0%,#092342 52%,#041226 100%);
+ box-shadow:0 5px 24px #000b,0 1px 0 rgba(255,199,41,.2);
+ text-shadow:0 2px 14px #000;
+}
+h1:after{
+ content:"";display:block;position:absolute;left:0;right:0;bottom:-1px;height:2px;
+ background:linear-gradient(90deg,transparent,#18a9f4 22%,#ffc629 52%,#168de0 78%,transparent);
+ opacity:.9
+}
+h1 span{color:#ffd044;text-shadow:0 0 15px #ffbd2b55}
+h1 small{color:#9eb9d4!important}
+.wrap{gap:15px;padding:15px;max-width:1900px}
+.side,.main{
+ background:linear-gradient(150deg,rgba(11,31,54,.97),rgba(4,14,27,.98));
+ border:1px solid #234b70;border-radius:17px;
+ box-shadow:0 16px 42px #0008,inset 0 1px 0 rgba(255,255,255,.055),0 0 20px rgba(0,123,210,.08);
+}
+.side{padding:15px;position:relative;overflow:hidden}
+.side:before,.main:before{content:"";pointer-events:none}
+.main{padding:13px}
+.team-search-panel{
+ background:linear-gradient(145deg,#102b49,#081a30 72%);
+ border:1px solid #2b5c85;border-radius:14px;
+ box-shadow:inset 0 1px 0 #ffffff12,0 8px 22px #0004;
+}
+.section-title{color:#ffd04b;text-shadow:0 0 12px #ffca3a30}
+label{color:#c2d3e6}
+button,select,input,textarea{
+ color:#f5f8fc;background:linear-gradient(180deg,#102a45,#0a1d33);
+ border:1px solid #315575;border-radius:10px;
+ box-shadow:inset 0 1px 0 #ffffff0a;
+}
+button{transition:transform .16s,border-color .16s,background .16s,box-shadow .16s}
+button:hover{
+ transform:translateY(-1px);border-color:#ffc629;
+ box-shadow:0 0 0 1px #ffc62933,0 6px 18px #0007,0 0 15px #ffc62920;
+}
+button.on,.side .primary{
+ background:linear-gradient(135deg,#ffe16a 0%,#ffc329 48%,#e99d0a 100%);
+ color:#101b2b;border-color:#ffe071;font-weight:850;
+ box-shadow:0 3px 13px #ffbb2538,inset 0 1px 0 #fff8;
+}
+#loadApi{
+ background:linear-gradient(135deg,#ffe16a,#f4b91e)!important;
+ color:#142238!important;border:1px solid #ffe071!important;font-weight:850;
+ box-shadow:0 4px 16px #ffbf3033;
+}
+.team-result{
+ background:linear-gradient(100deg,#102b46,#0b1e33);
+ border:1px solid #294d6c;border-radius:10px;
+}
+.team-result:hover{background:linear-gradient(100deg,#173b5e,#102946)}
+.team-result.selected{
+ border-color:#ffd04b;
+ background:linear-gradient(100deg,#34452f,#172c38);
+ box-shadow:0 0 0 1px #ffd04b33,0 0 14px #ffc62918;
+}
+.team-result img{border:1px solid #d9e5f0;box-shadow:0 1px 6px #0007}
+#teamSearchStatus,.hint{color:#a9bfd5}
+#apiInfo{
+ background:linear-gradient(145deg,#0b2036,#07172a);
+ border:1px solid #254663;border-radius:11px;
+}
+.bench>div{
+ background:linear-gradient(145deg,#102a44,#091b30);
+ border:1px solid #2a4e6e;border-radius:13px;
+ box-shadow:inset 0 1px 0 #ffffff08;
+}
+.bl button{background:#132d48;border-color:#2b4c69}
+.bl button.on{background:linear-gradient(135deg,#ffe16a,#f0b51e);color:#142238}
+input:focus,select:focus,textarea:focus{
+ border-color:#ffc629;box-shadow:0 0 0 3px #ffc62925,0 0 15px #ffc62912;
+}
+svg{
+ border:2px solid #315b4a;
+ box-shadow:0 12px 32px #0009,0 0 0 1px #ffc62922;
+}
+@media(max-width:850px){
+ .wrap{padding:9px;gap:10px}
+ .side,.main{border-radius:13px}
+ h1{padding:14px 16px;font-size:20px}
+}
+
+
+/* HECTOR FUTBOL — PREMIUM STADIUM SKIN V2
+   Visual-only overrides. Existing layout, SVG pitch and application logic remain intact. */
+:root{
+ --bg:#030b19;--panel:#071a30;--panel2:#0b2542;--panel3:#123454;
+ --tx:#f5f7fb;--muted:#b7c6d8;--bd:#245077;--ac:#ffc629;--ac2:#20b86a;
+}
+html,body{
+ background:
+  radial-gradient(ellipse at 50% -12%,rgba(0,145,255,.24),transparent 42%),
+  radial-gradient(ellipse at 50% 0%,rgba(255,190,35,.10),transparent 55%),
+  linear-gradient(180deg,#06172c 0%,#020914 100%);
+}
+h1{
+ position:relative;isolation:isolate;overflow:hidden;
+ padding:17px 24px 17px 28px!important;
+ min-height:58px;
+ color:#f8fbff;
+ background:
+  radial-gradient(ellipse at 14% 110%,rgba(255,193,35,.25),transparent 27%),
+  radial-gradient(ellipse at 78% 0%,rgba(0,145,255,.35),transparent 38%),
+  linear-gradient(100deg,#020b19 0%,#09284a 48%,#031225 100%)!important;
+ border-bottom:2px solid #dba923!important;
+ box-shadow:0 5px 28px #000b,0 1px 18px #0877c955!important;
+ text-shadow:0 2px 10px #000;
+ letter-spacing:.8px;
+}
+h1:after{
+ content:"";position:absolute;z-index:-1;inset:0;pointer-events:none;
+ background:
+  repeating-linear-gradient(112deg,transparent 0 105px,rgba(255,255,255,.035) 107px,transparent 110px),
+  radial-gradient(ellipse at 50% 130%,rgba(255,210,75,.18),transparent 50%);
+}
+h1 span{color:#ffca35!important;text-shadow:0 0 18px #ffb30066}
+h1 small{color:#b9cce0!important;letter-spacing:2.2px!important}
+.wrap{gap:14px;padding:14px 16px;max-width:1900px}
+.side,.main{
+ background:linear-gradient(155deg,rgba(8,31,55,.98),rgba(3,14,28,.98) 72%)!important;
+ border:1px solid #28618b!important;
+ border-radius:16px!important;
+ box-shadow:0 12px 35px #0009, inset 0 1px 0 #ffffff12,0 0 18px #007bd51c!important;
+}
+.side{padding:14px}
+.main{padding:12px}
+.section-title{color:#ffce43!important;text-transform:uppercase;letter-spacing:1px}
+label{color:#d4e2f0!important}
+input,select,textarea,button{
+ border-color:#315879!important;
+ background:linear-gradient(180deg,#102b47,#081b30)!important;
+ color:#f5f8fc!important;
+ box-shadow:inset 0 1px 0 #ffffff0c;
+}
+input:focus,select:focus,textarea:focus{
+ border-color:#ffca35!important;box-shadow:0 0 0 3px #ffc62924,0 0 16px #ffc62920!important;
+}
+button{border-radius:10px!important;transition:all .16s ease!important}
+button:hover{border-color:#ffd34d!important;box-shadow:0 0 0 1px #ffc62955,0 5px 18px #0008!important}
+button.on,button.primary,#loadApi{
+ background:linear-gradient(135deg,#ffe16b 0%,#ffc629 48%,#e6a900 100%)!important;
+ color:#142238!important;border:1px solid #ffdc64!important;font-weight:800!important;
+ box-shadow:0 3px 14px #ffb90038,inset 0 1px 0 #fff8!important;
+}
+#teamResults>*,.team-result,.team-card{
+ border:1px solid #315777!important;border-radius:10px!important;
+ background:linear-gradient(110deg,#102b45,#091c30)!important;
+}
+#teamSearchStatus,#apiStatus{color:#b8c9dc!important}
+svg{
+ border:2px solid #e4b632!important;border-radius:15px!important;
+ background:#16823a!important;
+ box-shadow:0 0 0 1px #ffd34b44,0 12px 34px #000a,0 0 26px #00a84c25!important;
+}
+
+/* HECTOR FUTBOL — V3 LED & REFLECTION SKIN (sadece görsel; mantık değişmedi) */
+@property --a{syntax:'<angle>';inherits:false;initial-value:0deg}
+@keyframes ledSpin{to{--a:360deg}}
+@keyframes ledSlide{from{background-position-x:0,0,0}to{background-position-x:0,0,640px}}
+@keyframes sheen{0%,55%{transform:translateX(-130%)}100%{transform:translateX(130%)}}
+@keyframes neonPulse{0%,100%{text-shadow:0 0 6px #ffc62999,0 0 20px #ffb30066,0 0 44px #ff9d0033}50%{text-shadow:0 0 9px #ffd45acc,0 0 28px #ffb30088,0 0 60px #ff9d0044}}
+@keyframes ledRun{to{stroke-dashoffset:-1000}}
+@keyframes shineSweep{0%,45%{transform:translateX(-320px) skewX(-20deg)}100%{transform:translateX(1450px) skewX(-20deg)}}
+@keyframes floodPulse{0%,100%{opacity:.55}50%{opacity:.95}}
+:root{--led1:#20c8ff;--led2:#ffc629;--led3:#ff3d8b}
+::-webkit-scrollbar{width:9px;height:9px}
+::-webkit-scrollbar-track{background:#06111f}
+::-webkit-scrollbar-thumb{background:linear-gradient(180deg,#2a7fb5,#ffc629);border-radius:9px;border:2px solid #06111f}
+option{background:#07182c;color:#f4f7fc}
+html,body{
+ background:
+  radial-gradient(ellipse 60% 40% at 50% -6%,rgba(32,200,255,.20),transparent 70%),
+  radial-gradient(ellipse 40% 30% at 92% 10%,rgba(255,61,139,.10),transparent 70%),
+  radial-gradient(ellipse 45% 35% at 6% 24%,rgba(255,198,41,.09),transparent 70%),
+  linear-gradient(180deg,#041326 0%,#02070f 100%)!important;
+ background-attachment:fixed!important;
+}
+/* Başlık: LED şerit + cam parlaması */
+h1{
+ font-weight:900;letter-spacing:2.4px!important;
+ background:
+  radial-gradient(ellipse at 14% 120%,rgba(255,193,35,.26),transparent 28%),
+  radial-gradient(ellipse at 80% -10%,rgba(32,200,255,.38),transparent 40%),
+  linear-gradient(100deg,#020812 0%,#0a2a4f 48%,#030f20 100%)!important;
+ border-bottom:none!important;
+ box-shadow:0 8px 34px #000c,0 0 34px rgba(32,200,255,.18)!important;
+}
+h1:after{
+ content:""!important;position:absolute!important;z-index:-1!important;inset:0!important;pointer-events:none;
+ background:
+  repeating-linear-gradient(112deg,transparent 0 105px,rgba(255,255,255,.04) 107px,transparent 110px),
+  radial-gradient(ellipse at 50% 140%,rgba(255,210,75,.20),transparent 52%),
+  linear-gradient(90deg,#20c8ff,#ffc629 25%,#ff3d8b 50%,#ffc629 75%,#20c8ff)!important;
+ background-size:auto,auto,640px 3px!important;
+ background-repeat:no-repeat,no-repeat,repeat-x!important;
+ background-position:0 0,0 0,0 100%!important;
+ animation:ledSlide 5s linear infinite;
+ filter:drop-shadow(0 0 6px rgba(32,200,255,.6));
+}
+h1:before{
+ content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;
+ background:linear-gradient(105deg,transparent 38%,rgba(255,255,255,.16) 50%,transparent 62%);
+ animation:sheen 8s ease-in-out infinite;
+}
+h1 span{color:#ffd044!important;animation:neonPulse 3.2s ease-in-out infinite}
+h1 small{
+ font-family:Consolas,"Cascadia Mono","Courier New",monospace!important;
+ color:#8af3ff!important;letter-spacing:3px!important;
+ text-shadow:0 0 8px #20c8ff,0 0 18px #20c8ff66;
+ padding:3px 8px;border:1px solid #20c8ff55;border-radius:6px;background:#04203040;
+}
+/* Paneller: cam yüzey + dönen LED kenar */
+.side,.main{
+ position:relative;
+ background:linear-gradient(155deg,rgba(9,33,58,.96),rgba(3,13,26,.97) 70%)!important;
+ border:1px solid rgba(40,110,160,.55)!important;
+ box-shadow:0 18px 50px #000b,inset 0 1px 0 #ffffff1a,inset 0 -30px 60px rgba(0,60,110,.12),0 0 30px rgba(32,200,255,.10)!important;
+}
+.side:before,.main:before{
+ content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;z-index:2;
+ background:
+  linear-gradient(128deg,rgba(255,255,255,.09) 0%,rgba(255,255,255,.02) 22%,transparent 38%),
+  linear-gradient(315deg,rgba(32,200,255,.07),transparent 30%);
+}
+.side:after,.main:after{
+ content:"";position:absolute;inset:0;border-radius:inherit;padding:1.6px;pointer-events:none;z-index:3;
+ background:conic-gradient(from var(--a),transparent 0 58%,var(--led1) 72%,var(--led2) 84%,var(--led3) 92%,transparent 100%);
+ -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+ -webkit-mask-composite:xor;mask-composite:exclude;
+ animation:ledSpin 7s linear infinite;
+ filter:drop-shadow(0 0 5px rgba(32,200,255,.7));
+}
+.main:after{animation-duration:9s;animation-direction:reverse}
+.section-title{color:#ffd04b!important;text-shadow:0 0 14px #ffca3a55;letter-spacing:1.4px!important}
+.team-search-panel{
+ background:linear-gradient(145deg,rgba(18,52,86,.95),rgba(6,22,40,.97) 72%)!important;
+ border:1px solid #2f6a96!important;
+ box-shadow:inset 0 1px 0 #ffffff1c,inset 0 0 30px rgba(32,200,255,.05),0 10px 26px #0006!important;
+}
+/* Butonlar: parlak cam + ışık yansıması */
+button{position:relative;overflow:hidden;
+ box-shadow:inset 0 1px 0 #ffffff22,inset 0 -8px 14px #00000040,0 3px 10px #0005!important;
+}
+button:after{
+ content:"";position:absolute;left:0;right:0;top:0;height:52%;pointer-events:none;
+ background:linear-gradient(180deg,rgba(255,255,255,.20),rgba(255,255,255,.02));
+ border-radius:inherit;
+}
+button:before{
+ content:"";position:absolute;top:0;bottom:0;left:-70%;width:45%;pointer-events:none;
+ background:linear-gradient(105deg,transparent,rgba(255,255,255,.28),transparent);
+ transform:skewX(-20deg);transition:left .55s ease;
+}
+button:hover:before{left:130%}
+button:hover{
+ transform:translateY(-2px)!important;
+ box-shadow:inset 0 1px 0 #ffffff33,0 0 0 1px #ffc62977,0 8px 22px #000a,0 0 22px rgba(255,198,41,.35)!important;
+}
+button.on,button.primary,#loadApi{
+ background:linear-gradient(135deg,#fff09a 0%,#ffc629 45%,#e39a00 100%)!important;
+ box-shadow:inset 0 1px 0 #fff9,inset 0 -8px 14px #b8780040,0 0 18px rgba(255,198,41,.45),0 4px 14px #0007!important;
+}
+input,select,textarea{
+ box-shadow:inset 0 2px 8px #0008,inset 0 1px 0 #ffffff10!important;
+ background:linear-gradient(180deg,#0a2038,#06182c)!important;
+}
+input:focus,select:focus,textarea:focus{
+ box-shadow:inset 0 2px 8px #0008,0 0 0 2px #ffc62955,0 0 20px rgba(255,198,41,.28)!important;
+}
+.team-result:hover{
+ background:linear-gradient(100deg,#1b4a74,#0f2f4e)!important;
+ box-shadow:0 0 16px rgba(32,200,255,.25)!important;
+}
+.bench>div{
+ background:linear-gradient(145deg,rgba(16,46,76,.95),rgba(6,22,40,.97))!important;
+ border:1px solid #2c6188!important;
+ box-shadow:inset 0 1px 0 #ffffff14,0 8px 22px #0006!important;
+}
+.bench b{color:#ffd04b;text-shadow:0 0 10px #ffc62955;letter-spacing:.6px}
+/* Saha: LED çerçeve + zemin yansıması */
+svg#b{
+ border:2px solid #0b2a44!important;border-radius:16px!important;background:#0f6f33!important;
+ box-shadow:0 0 0 1px rgba(32,200,255,.55),0 0 26px rgba(32,200,255,.35),0 0 60px rgba(255,198,41,.16),0 18px 44px #000c!important;
+ margin-bottom:84px;
+ -webkit-box-reflect:below 6px linear-gradient(to bottom,rgba(255,255,255,.30),rgba(255,255,255,0) 13%);
+}
+#pitch{filter:saturate(1.15) contrast(1.06)}
+#pl>g{transition:filter .15s}
+#pl>g:hover{filter:drop-shadow(0 0 7px rgba(255,214,90,.8)) brightness(1.1)}
+.fx-ledbase{fill:none;stroke:#20c8ff;stroke-opacity:.35;stroke-width:3;filter:drop-shadow(0 0 5px #20c8ff)}
+.fx-led{fill:none;stroke-width:4.5;stroke-linecap:round;stroke-dasharray:110 890;animation:ledRun 7s linear infinite}
+.fx-led.gold{stroke:#ffd34a;filter:drop-shadow(0 0 8px #ffc629)}
+.fx-led.cyan{stroke:#3be0ff;filter:drop-shadow(0 0 8px #20c8ff);animation-delay:-3.5s}
+.fx-led.pink{stroke:#ff4d97;filter:drop-shadow(0 0 8px #ff3d8b);animation-delay:-1.75s;stroke-dasharray:70 930}
+.fx-shine{animation:shineSweep 9s ease-in-out infinite}
+.fx-flood{animation:floodPulse 5s ease-in-out infinite}
+.fx-flood.b{animation-delay:-2.5s}
+@media (prefers-reduced-motion:reduce){*,*:before,*:after{animation:none!important}}
+/* Sürüklerken mavi seçim/vurgu çıkmasın */
+svg#b,svg#b *,.main{-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent;-webkit-user-drag:none}
+svg#b ::selection,svg#b::selection{background:transparent!important;color:inherit}
+svg#b *:focus{outline:none!important}
+#pl>g:active,#pl>g:hover{filter:none!important}
+#pl>g{cursor:grab}
+#pl>g:active{cursor:grabbing}
+textarea,input[type=text],input[type=number]{-webkit-user-select:text!important;user-select:text!important}
+
+/* Her yerde mavi seçim/vurgu kapalı (yazı kutuları hariç) */
+html,body,body *{-webkit-user-select:none!important;user-select:none!important;-webkit-tap-highlight-color:transparent!important}
+input[type=text],input[type=number],input:not([type]),textarea{-webkit-user-select:text!important;user-select:text!important}
+::selection{background:transparent!important;color:inherit!important}
+input::selection,textarea::selection{background:rgba(255,198,41,.45)!important;color:#fff!important}
+*:focus{outline:none!important}
+button:focus,select:focus{outline:none!important}
+img,svg,svg *{-webkit-user-drag:none;user-drag:none}
+
+
+</style></head><body>
+<h1>⚽ <span>HECTOR</span> FUTBOL <small style="font-size:11px;color:var(--muted);font-weight:600;letter-spacing:1.4px;margin-left:8px">TAKTİK TAHTASI</small></h1>
+<div class="wrap">
+<div class="side">
+<div class="team-search-panel">
+ <div class="section-title">Takım ara ve seç</div>
+ <div class="team-search-row">
+  <input id="teamSearchInput" type="text" placeholder="Takım adı yaz (örn. Galatasaray, Real Madrid)..." autocomplete="off">
+  <button id="searchTeams" class="primary">Ara</button>
+ </div>
+ <div id="teamResults"></div>
+ <div class="team-actions"><button id="addTeam1" disabled>＋ Takım 1'e ekle</button><button id="addTeam2" disabled>＋ Takım 2'ye ekle</button></div>
+ <div id="teamSearchStatus">Takım adını yazıp ara. Takım logoları API yanıtında varsa gösterilir.</div>
+</div>
+<label>Takım 1 (sol, sarı-kırmızı ok →)</label><select id="t0"></select>
+<label>Diziliş 1</label><select id="f0"></select>
+<label>Takım 2 (sağ)</label><select id="t1"></select>
+<label>Diziliş 2</label><select id="f1"></select>
+<label>Canlı kadro API</label>
+<div class="row"><button id="loadApi" style="flex:1;background:var(--ac);color:#fff">↻ Güncel kadroları çek</button></div>
+<div id="apiStatus" style="font-size:12px;margin-top:7px;color:var(--muted)">Takım kadroları ve oyuncu fotoğrafları API üzerinden yüklenir.</div>
+<div id="apiInfo"></div>
+<label style="display:flex;align-items:center;gap:9px;margin-top:12px;color:var(--tx);font-size:13px">
+<input type="checkbox" id="photoMode" style="width:18px;height:18px;accent-color:var(--ac)"> Oyuncu fotoğraflarını göster
+</label>
+<div style="font-size:11px;color:var(--muted);margin-top:4px">Açınca forma ikonları yerine API oyuncu fotoğrafları görünür.</div>
+
+<label>Takım 1 isimleri (her satır 1,2,3… sırayla)</label><textarea id="n0" rows="5"></textarea><label>Takım 2 isimleri</label><textarea id="n1" rows="5"></textarea><div class="row" style="margin-top:10px"><button id="apply" style="flex:1">Uygula</button><button id="flip">Renkleri çevir</button></div>
+<label>Seçili oyuncu</label>
+<div class="row"><input type="number" id="pn" placeholder="No" style="width:70px"><input type="text" id="pname" placeholder="İsim"></div>
+<label>Çizim rengi</label><input type="color" id="col" value="#ffe600" style="width:100%;height:36px;padding:2px">
+<label>Yazı aracı metni</label><input type="text" id="txt" value="Pres">
+</div>
+<div class="main">
+<div class="tools" id="tools"></div>
+<svg id="b" viewBox="0 0 1050 680">
+<defs>
+<marker id="ah" markerWidth="6" markerHeight="6" refX="4.5" refY="3" orient="auto" markerUnits="strokeWidth"><path d="M0,0L6,3L0,6Z" fill="context-stroke"/></marker>
+<radialGradient id="bg2" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fff"/><stop offset=".7" stop-color="#dde1e4"/><stop offset="1" stop-color="#8f969b"/></radialGradient><clipPath id="bc"><circle r="13"/></clipPath><radialGradient id="vg" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".4"/></radialGradient><linearGradient id="jg" x1="0" x2="1"><stop offset="0" stop-color="#000" stop-opacity=".25"/><stop offset=".4" stop-color="#fff" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity=".3"/></linearGradient><clipPath id="sh"><path d="M-9,-14L-17,-8L-13,-1L-9,-4L-9,14L9,14L9,-4L13,-1L17,-8L9,-14Q0,-9 -9,-14Z"/></clipPath>
+<clipPath id="playerPhotoClip"><circle cx="0" cy="0" r="22"/></clipPath>
+</defs>
+<g id="pitch" fill="none" stroke="#fff" stroke-width="3" opacity=".9"></g>
+<g id="dr"></g><g id="pl"></g>
+<g id="fx" pointer-events="none">
+<defs>
+<radialGradient id="fxFlood" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#bfeaff" stop-opacity=".42"/><stop offset=".55" stop-color="#5cc8ff" stop-opacity=".10"/><stop offset="1" stop-color="#5cc8ff" stop-opacity="0"/></radialGradient>
+<radialGradient id="fxSpot" cx=".5" cy=".5" r=".6"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset=".6" stop-color="#fff" stop-opacity=".03"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+<linearGradient id="fxGlass" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".16"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<linearGradient id="fxShine" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity="0"/><stop offset=".5" stop-color="#fff" stop-opacity=".20"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<clipPath id="fxClip"><rect x="0" y="0" width="1050" height="680" rx="14"/></clipPath>
+</defs>
+<g clip-path="url(#fxClip)" style="mix-blend-mode:screen">
+<ellipse cx="525" cy="340" rx="560" ry="340" fill="url(#fxSpot)"/>
+<circle class="fx-flood" cx="0" cy="0" r="380" fill="url(#fxFlood)"/>
+<circle class="fx-flood b" cx="1050" cy="0" r="380" fill="url(#fxFlood)"/>
+<circle class="fx-flood b" cx="0" cy="680" r="340" fill="url(#fxFlood)"/>
+<circle class="fx-flood" cx="1050" cy="680" r="340" fill="url(#fxFlood)"/>
+<polygon points="0,0 440,0 250,680 0,680" fill="url(#fxGlass)" opacity=".55"/>
+<polygon points="470,0 520,0 330,680 280,680" fill="url(#fxGlass)" opacity=".35"/>
+<rect class="fx-shine" x="0" y="-40" width="130" height="760" fill="url(#fxShine)"/>
+</g>
+<rect class="fx-ledbase" x="9" y="9" width="1032" height="662" rx="16"/>
+<rect class="fx-led gold" pathLength="1000" x="9" y="9" width="1032" height="662" rx="16"/>
+<rect class="fx-led cyan" pathLength="1000" x="9" y="9" width="1032" height="662" rx="16"/>
+<rect class="fx-led pink" pathLength="1000" x="9" y="9" width="1032" height="662" rx="16"/>
+</g>
+</svg>
+<p style="font-size:12px;opacity:.7;margin:6px 2px">Oyuncuyu sürükle, tıkla → numara/isim düzenle. Çizim araçlarıyla taktik çiz. Silgi ile çizime dokun.</p><p style="font-size:12px;opacity:.7;margin:6px 2px">Değişiklik için: önce yedek oyuncuya tıkla, sonra sahada değişecek oyuncuya tıkla (Taşı aracı seçili olmalı). Güncel kadroları yüklemek için soldaki “Güncel kadroları çek” düğmesine bas. API verisi takımın resmî kadro listesinden gelir; forma görselleri seçilen takımın renkleriyle çizilir.</p><div class="bench"><div><b id="bt0"></b><div id="bn0" class="bl"></div></div><div><b id="bt1"></b><div id="bn1" class="bl"></div></div></div>
+</div></div>
+<script>
+const W=1050,H=680,NS="http://www.w3.org/2000/svg";
+const TEAMS=[["Galatasaray","#e30613","#fdb913","half"],["Fenerbahçe","#fde100","#0b1f4b","stripes"],["Beşiktaş","#111","#fff","stripes"],["Trabzonspor","#7b1e3a","#4aa3df","half"],["Başakşehir","#f26522","#1b2a5c","solid"],["Real Madrid","#fff","#c9b26b","solid"],["Barcelona","#a50044","#004d98","stripes"],["Man. City","#6cabdd","#fff","solid"],["Liverpool","#c8102e","#fff","solid"],["Arsenal","#ef0107","#fff","solid"],["Bayern","#dc052d","#fff","solid"],["Juventus","#fff","#000","stripes"],["Milan","#fb090b","#000","stripes"],["PSG","#004170","#da291c","solid"],["Brezilya","#ffdc02","#009c3b","solid"],["Türkiye","#e30a17","#fff","solid"],["Arjantin","#75aadb","#fff","stripes"]];
+const FORM={"4-4-2":[1,4,4,2],"4-3-3":[1,4,3,3],"3-5-2":[1,3,5,2],"4-2-3-1":[1,4,2,3,1],"5-3-2":[1,5,3,2],"3-4-3":[1,3,4,3]};
+const $=id=>document.getElementById(id);
+let players=[],draw=[],tool="move",sel=null,hist=[];
+["t0","t1"].forEach((id,i)=>{$(id).innerHTML=TEAMS.map((t,k)=>`<option value="${k}">${t[0]}</option>`).join("");$(id).value=i?1:0});
+["f0","f1"].forEach(id=>$(id).innerHTML=Object.keys(FORM).map(k=>`<option>${k}</option>`).join(""));
+const TOOLS=[["move","✋ Taşı"],["arrow","➜ Ok"],["dash","⇢ Koşu"],["line","— Çizgi"],["zone","▭ Bölge"],["text","T Yazı"],["erase","⌫ Silgi"],["undo","↶ Geri"],["clear","🗑 Temizle"]];
+$("tools").innerHTML=TOOLS.map(t=>`<button data-t="${t[0]}">${t[1]}</button>`).join("");
+$("tools").onclick=e=>{const t=e.target.dataset.t;if(!t)return;
+ if(t==="undo"){draw.pop();render();return}
+ if(t==="clear"){draw=[];render();return}
+ tool=t;[...$("tools").children].forEach(b=>b.classList.toggle("on",b.dataset.t===tool))};
+$("tools").children[0].classList.add("on");
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e}
+function pitch(){const g=$("pitch");g.innerHTML="";
+ for(let i=0;i<14;i++)el("rect",{x:i*W/14+0,y:0,width:W/14,height:H,fill:i%2?"#3f9444":"#378a3c",stroke:"none"},g);el("rect",{width:W,height:H,fill:"url(#vg)",stroke:"none"},g);
+ const m=30,x0=m,y0=m,x1=W-m,y1=H-m,cy=H/2;
+ el("rect",{x:x0,y:y0,width:x1-x0,height:y1-y0},g);
+ el("line",{x1:W/2,y1:y0,x2:W/2,y2:y1},g);el("circle",{cx:W/2,cy,r:70},g);
+ [[x0,1],[x1,-1]].forEach(([x,d])=>{
+  el("rect",{x:d>0?x:x-165,y:cy-200,width:165,height:400},g);
+  el("rect",{x:d>0?x:x-55,y:cy-90,width:55,height:180},g);
+  el("circle",{cx:x+d*110,cy,r:3,fill:"#fff"},g);
+  el("path",{d:`M${x+d*165},${cy-70} A70 70 0 0 ${d>0?1:0} ${x+d*165},${cy+70}`},g);
+  el("rect",{x:d>0?x-14:x,y:cy-45,width:14,height:90,"stroke-width":2},g)});
+ el("circle",{cx:W/2,cy,r:3,fill:"#fff"},g)}
+const ROLE={4:["SLB","STP","STP","SĞB"],3:["STP","STP","STP"],5:["SLB","STP","STP","STP","SĞB"]};
+const SQ={"Fenerbahçe":{"KL":["Ederson"],"SĞB":["Semedo"],"SLB":["Brown"],"STP":["Škriniar","Becão","Aké"],"OS":["Yüksek","Guendouzi","Kanté","Fred"],"OOS":["Asensio","Szymański","İrfan Can"],"SĞK":["Oğuz Aydın"],"SLK":["Kerem Aktürkoğlu"],"SF":["Lukaku","Muriqi"]}};
+const RK={K:"KL",R:"SĞB",L:"SLB",S:"STP",O:"OS",A:"OOS",W:"SĞK",V:"SLK",F:"SF"};
+const RAW={"Fenerbahçe":"K:Ederson,Tarık Çetin,Mert Günok;R:Semedo,Mert Müldür;L:Archie Brown,Oosterwolde;S:Škriniar,Becão,Aké;O:İsmail Yüksek,Guendouzi,Kanté,Fred;A:Asensio,Szymański,İrfan Can Kahveci,Nene;W:Oğuz Aydın,Greenwood;V:Kerem Aktürkoğlu;F:Lukaku,Muriqi",
+"Galatasaray":"K:Uğurcan Çakır,Günay Güvenç,Jankat Yılmaz;R:Sallai,Singo;L:Jakobs,Eren Elmalı,Kazımcan;S:Bardakcı,Davinson Sánchez,Bitshiabu,Kaan Ayhan;O:Torreira,Lemina,Ugochukwu,Gündoğan,Nhaga;A:Gabriel Sara,Sané,Batrakov;W:Yunus Akgün,Leão;V:Barış Alper Yılmaz;F:Osimhen,Deniz Gül",
+"Beşiktaş":"K:Ersin Destanoğlu,Emre Bilgin;R:Svensson,Hekimoğlu;L:Rıdvan Yılmaz,Sazdağı;S:Agbadou,Gabriel Paulista,Djalo,Yasin Özcan;O:Ndidi,Hadžiahmetović,Gedson Fernandes,Olaitan;A:Orkun Kökçü,João Mário,Rafa Silva;W:Václav Černý,Muçi;V:Rashica;F:Tammy Abraham,El Bilal Touré,Semih Kılıçsoy",
+"Real Madrid":"K:Courtois,Lunin;R:Alexander-Arnold,Carvajal;L:Carreras,Mendy;S:Huijsen,Militão,Rüdiger,Asencio;O:Tchouaméni,Valverde,Camavinga;A:Bellingham,Arda Güler;W:Rodrygo,Mastantuono;V:Vinícius Jr;F:Mbappé,Endrick",
+"Barcelona":"K:Joan García,Szczęsny;R:Koundé,Eric García;L:Balde;S:Cubarsí,Araújo,Íñigo Martínez,Christensen;O:Pedri,De Jong,Casadó,Bernal;A:Fermín López,Olmo,Gavi;W:Lamine Yamal;V:Raphinha;F:Lewandowski,Ferran Torres",
+"Man. City":"K:Donnarumma,Trafford;R:Nunes,Rico Lewis;L:Aït-Nouri,Gvardiol;S:Rúben Dias,Guéhi,Khusanov,Akanji;O:Rodri,Nico González,Reijnders,Bernardo Silva;A:Foden,Cherki;W:Savinho,Bobb;V:Doku;F:Haaland,Marmoush",
+"Liverpool":"K:Alisson,Mamardashvili;R:Frimpong,Bradley;L:Kerkez,Robertson;S:Van Dijk,Konaté,Gomez;O:Mac Allister,Gravenberch,Endo,Jones;A:Szoboszlai,Wirtz;W:Salah;V:Gakpo;F:Isak,Ekitiké",
+"Arsenal":"K:Raya,Kepa;R:Timber,White;L:Calafiori,Hincapié;S:Saliba,Gabriel,Mosquera,Kiwior;O:Rice,Zubimendi,Merino;A:Ødegaard,Eze;W:Saka,Madueke;V:Martinelli,Trossard;F:Gyökeres,Jesus,Havertz",
+"Bayern":"K:Neuer,Urbig;R:Laimer,Stanišić;L:Davies,Guerreiro;S:Upamecano,Tah,Kim Min-jae;O:Kimmich,Goretzka,Pavlović;A:Musiala;W:Olise;V:Luis Díaz,Gnabry;F:Kane,Jackson",
+"PSG":"K:Safonov,Chevalier;R:Hakimi,Mendes Jr;L:Nuno Mendes,Lucas Hernández;S:Marquinhos,Pacho,Beraldo;O:Vitinha,João Neves,Fabián Ruiz;A:Zaïre-Emery;W:Doué;V:Kvaratskhelia,Barcola;F:Dembélé,Gonçalo Ramos",
+"Juventus":"K:Di Gregorio,Perin;R:Kalulu,Cambiaso;L:Cabal;S:Bremer,Kelly,Gatti;O:Locatelli,Thuram,McKennie;A:Koopmeiners;W:Conceição;V:Kenan Yıldız;F:David,Vlahović,Openda",
+"Milan":"K:Maignan,Terracciano;R:Saelemaekers;L:Estupiñán,Bartesaghi;S:Gabbia,Pavlović,De Winter,Tomori;O:Modrić,Rabiot,Fofana,Ricci;A:Loftus-Cheek;W:Pulisic;V:Nkunku;F:Gimenez,Füllkrug",
+"Brezilya":"K:Alisson,Ederson;R:Wesley,Danilo;L:Guilherme Arana,Douglas Santos;S:Marquinhos,Gabriel Magalhães,Militão;O:Casemiro,Bruno Guimarães;A:Lucas Paquetá,Gerson;W:Raphinha;V:Vinícius Jr;F:Matheus Cunha,Endrick,Rodrygo",
+"Türkiye":"K:Altay Bayındır,Mert Günok,Uğurcan Çakır;R:Zeki Çelik,Mert Müldür;L:Ferdi Kadıoğlu,Eren Elmalı;S:Abdülkerim Bardakcı,Merih Demiral,Ozan Kabak,Samet Akaydin;O:İsmail Yüksek,Kaan Ayhan,Salih Özcan;A:Hakan Çalhanoğlu,Orkun Kökçü,Arda Güler,İrfan Can Kahveci;W:Kenan Yıldız,Oğuz Aydın;V:Kerem Aktürkoğlu,Yunus Akgün;F:Barış Alper Yılmaz,Deniz Gül,Can Uzun",
+"Arjantin":"K:Emiliano Martínez,Rulli;R:Molina,Montiel;L:Tagliafico,Acuña;S:Cristian Romero,Otamendi,Lisandro Martínez;O:De Paul,Mac Allister,Enzo Fernández;A:Nico Paz,Thiago Almada;W:Nico González;V:Messi;F:Lautaro Martínez,Julián Álvarez"};
+Object.assign(RAW,{"Fenerbahçe":"K:Ederson,Mert Günok,Tarık Çetin;R:Semedo,Mert Müldür;L:Archie Brown,Levent Mercan;S:Škriniar,Kojo Oppong,Aké;O:İsmail Yüksek,Kanté,Guendouzi,Bartuğ Elmaz;A:Greenwood,İrfan Can Kahveci,Asensio,Mert Hakan Yandaş;W:Oğuz Aydın,Nene;V:Kerem Aktürkoğlu;F:Muriqi,Lukaku",
+"Galatasaray":"K:Uğurcan Çakır,Günay Güvenç,Jankat Yılmaz;R:Singo,Sallai;L:Jakobs,Eren Elmalı,Kazımcan;S:Bardakcı,Davinson Sánchez,Bitshiabu,Kaan Ayhan;O:Torreira,Lemina,Ugochukwu,Gündoğan,Nhaga;A:Gabriel Sara,Batrakov,Sané;W:Yunus Akgün,Leão;V:Barış Alper Yılmaz;F:Osimhen,Deniz Gül",
+"Beşiktaş":"K:Nübel,Doğan Alemdar;R:Murillo,Taylan Bulut;L:Ouattara,Rıdvan Yılmaz;S:Agbadou,Emirhan Topçu,Djalo;O:Salih Özcan,Ndidi,Miretti;A:Orkun Kökçü,Olaitan;W:Černý,Poku;V:Trossard;F:Vlahović,Oh Hyeon-gyu,Kartal Yılmaz",
+"Trabzonspor":"K:Onana,Onuralp;R:Pina,Cabral;L:Eskihellaç,Mustafa;S:Savić,Nwaiwu,Cenk Özkaçar;O:Bouchouari,Ozan Tufan,Fabinho;A:Malinovskyi,Mitingo,Muçi;W:Aral Şimşir,Saviolo;V:Mohamed Salah,Franculino;F:Onuachu,Umut Nayır",
+"Başakşehir":"K:Muhammed Şengezer;R:Kharebashvili;L:Karbownik;S:Onur Bulut,Opoku;O:Kemen,Kaluzinski;A:Brnić;W:Skov Olsen;V:Umut Güneş;F:Shomurodov,Bertuğ",
+"Real Madrid":"K:Courtois,Lunin;R:Valverde,Trent Alexander-Arnold,Dumfries;L:Cucurella,Carreras;S:Konaté,Huijsen,Militão,Rüdiger;O:Tchouaméni,Bernardo Silva,Camavinga;A:Bellingham,Arda Güler;W:Yan Diomande,Mastantuono;V:Vinícius Jr,Brahim;F:Mbappé,Endrick",
+"Barcelona":"K:Joan García,Szczęsny;R:Xavi Espart,Koundé;L:Cancelo,Balde;S:Cubarsí,Gerard Martín,Eric García,Christensen;O:Rodri,Pedri,De Jong,Bernal,Gavi;A:Fermín López,Olmo;W:Lamine Yamal,Adeyemi;V:Gordon;F:Raphinha,Gabriel Jesus",
+"Man. City":"K:Donnarumma,Rulli;R:Nunes;L:O'Reilly,Gvardiol;S:Khusanov,Guéhi,Dias,Stones;O:Bouaddi,Anderson,Enzo Fernández,Kovačić,Reis;A:Foden,Cherki;W:Ndiaye,Semenyo;V:Doku;F:Haaland",
+"Liverpool":"K:Alisson,Mamardashvili;R:Muñoz,Frimpong,Araújo;L:Kerkez;S:Van Dijk,Jacquet,Gomez;O:Mac Allister,Gravenberch,Endo;A:Wirtz,Szoboszlai;W:Barcola,Ngumoha;V:Gakpo,Koumas;F:Isak",
+"Arsenal":"K:Raya,Kepa;R:White,Timber;L:Hincapié,Calafiori;S:Saliba,Gabriel,Konsa,Mosquera;O:Rice,Zubimendi,Lewis-Skelly,Bruno Guimarães;A:Ødegaard,Eze;W:Saka,Madueke;V:Tzolis,Trossard;F:Gyökeres,Havertz",
+"Bayern":"K:Neuer,Urbig,Peretz;R:Laimer,Stanišić;L:Davies;S:Upamecano,Tah,Kim Min-jae,Ito;O:Kimmich,Goretzka,Pavlović,Karl;A:Musiala;W:Olise;V:Luis Díaz,Gnabry;F:Kane,Codjo-Evora",
+"PSG":"K:Safonov,Chevalier;R:Hakimi,Mayulu;L:Nuno Mendes;S:Marquinhos,Pacho,Zabarnyi;O:Vitinha,João Neves,Fabián Ruiz,Zaïre-Emery;A:Akliouche,Godts,Lee Kang-in;W:Doué,Mbaye;V:Kvaratskhelia;F:Dembélé",
+"Juventus":"K:Vicario,Di Gregorio;R:Zeki Çelik,Kalulu;L:Cabal,Cambiaso;S:Bremer,Kelly;O:Douglas Luiz,Locatelli,McKennie,Thuram;A:Koopmeiners,Yildiz;W:Zhegrova,Conceição,Boga;V:Alajbegovic,Yeboah;F:Kolo Muani,David",
+"Milan":"K:Maignan,Terracciano;R:Saelemaekers;L:Bartesaghi,Estupiñán;S:Tomori,Gabbia,Pavlović,De Winter;O:Modrić,Rabiot,Loftus-Cheek,Jashari;A:Ricci,Fofana;W:Pulisic;V:Nkunku;F:Gimenez,Füllkrug"});
+delete RAW["Brezilya"];delete RAW["Arjantin"];
+for(const t in RAW){const o={};RAW[t].split(";").forEach(s=>{const[k,v]=s.split(":");o[RK[k]]=v.split(",")});SQ[t]=o}
+
+// API-Football entegrasyonu. Anahtar appsettings.json içindedir; istekler C# ApiProxy üzerinden yapılır.
+const API_BASE="/api";
+const API_TEAM_CACHE={};
+const API_NUMBER={};
+const API_POS={};
+const PLAYER_INFO={};
+const API_LOGO={};
+function apiStatus(msg,isError=false){$("apiStatus").textContent=msg;$("apiStatus").style.color=isError?"#d34b4b":"var(--tx)"}
+const _pending={};let _seq=0;
+if(window.chrome&&chrome.webview)chrome.webview.addEventListener("message",ev=>{let m;try{m=JSON.parse(ev.data)}catch(_){return}const p=_pending[m.id];if(!p)return;delete _pending[m.id];clearTimeout(p.t);p.ok(m)});
+function bridgeGet(path){return new Promise((ok,no)=>{
+  if(!(window.chrome&&chrome.webview))return no(new Error("WebView2 köprüsü yok. Uygulamayı kurulan Hector Futbol penceresinden aç (tarayıcıdan değil)."));
+  const id=++_seq;const t=setTimeout(()=>{delete _pending[id];no(new Error("API zaman aşımı (30 sn)"))},30000);
+  _pending[id]={ok,t};chrome.webview.postMessage(JSON.stringify({id,path}));
+})}
+async function apiGet(path){
+  const m=await bridgeGet(path);
+  if(m.error)throw new Error("Bağlantı hatası: "+m.error);
+  let j=null;try{j=JSON.parse(m.body)}catch(_){}
+  if(m.status!==200){const d=(j&&j.errors&&Object.keys(j.errors).length)?JSON.stringify(j.errors):String(m.body).slice(0,200);throw new Error("HTTP "+m.status+" "+d)}
+  if(!j)throw new Error("API geçersiz cevap verdi");
+  if(j.errors&&Object.keys(j.errors).length)throw new Error(JSON.stringify(j.errors));
+  return j.response||[];
+}
+
+// Takım arama: /teams?search= endpoint'i kullanılır; lig listeleme isteği yapılmaz.
+let SEARCHED_TEAMS=[], SELECTED_SEARCH_TEAM=null;
+// Takım renklerini takım arama sonucundaki arma görselinden otomatik tahmin eder.
+// API-Football'dan forma rengi istenmez; arma pikselleri taranır.
+function colorForTeam(name){
+ const palette=[["#2457a6","#ffffff"],["#d71920","#ffffff"],["#087f5b","#ffffff"],["#111111","#ffffff"]];
+ let h=0;for(let i=0;i<String(name).length;i++)h=(h*31+String(name).charCodeAt(i))>>>0;
+ return palette[h%palette.length];
+}
+function colorDistance(a,b){return Math.sqrt((a[0]-b[0])**2+(a[1]-b[1])**2+(a[2]-b[2])**2)}
+function extractCrestColors(url){
+ return new Promise(resolve=>{
+  if(!url){resolve(null);return}
+  const img=new Image();img.crossOrigin="anonymous";
+  img.onload=()=>{
+   try{
+    const c=document.createElement("canvas"),ctx=c.getContext("2d",{willReadFrequently:true});
+    c.width=64;c.height=64;ctx.drawImage(img,0,0,64,64);
+    const px=ctx.getImageData(0,0,64,64).data,bins=new Map();
+    for(let i=0;i<px.length;i+=4){
+     const a=px[i+3];if(a<100)continue;
+     const r=px[i],g=px[i+1],b=px[i+2];
+     // Armanın şeffaf/çok soluk arka planını ele; gerçek arma renklerini grupla.
+     const max=Math.max(r,g,b),min=Math.min(r,g,b),sat=max===0?0:(max-min)/max;
+     if(max-min<18 && max>225)continue;
+     const key=[r>>4,g>>4,b>>4].join(",");
+     const score=1+(sat*0.35);
+     const old=bins.get(key)||{r:0,g:0,b:0,n:0,score:0};
+     old.r+=r;old.g+=g;old.b+=b;old.n++;old.score+=score;bins.set(key,old);
+    }
+    const ranked=[...bins.values()].filter(x=>x.n>=2).sort((a,b)=>b.score-b.score);
+    const chosen=[];
+    for(const x of ranked){
+     const rgb=[Math.round(x.r/x.n),Math.round(x.g/x.n),Math.round(x.b/x.n)];
+     if(chosen.every(y=>colorDistance(rgb,y)>65))chosen.push(rgb);
+     if(chosen.length===2)break;
+    }
+    if(!chosen.length){resolve(null);return}
+    if(chosen.length===1)chosen.push([245,245,245]);
+    resolve(chosen.map(v=>"#"+v.map(n=>n.toString(16).padStart(2,"0")).join("")));
+   }catch(_){resolve(null)}
+  };
+  img.onerror=()=>resolve(null);
+  img.src=url;
+ });
+}
+function teamSearchStatus(msg,error=false){
+ const n=$("teamSearchStatus");n.textContent=msg;n.style.color=error?"#ff8585":"var(--muted)";
+}
+function escapeTeamText(s){
+ return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+}
+function renderTeamResults(){
+ const root=$("teamResults");root.innerHTML="";
+ SEARCHED_TEAMS.forEach(item=>{
+  const t=item.team||{},selected=SELECTED_SEARCH_TEAM&&SELECTED_SEARCH_TEAM.team&&SELECTED_SEARCH_TEAM.team.id===t.id;
+  const b=document.createElement("button");b.type="button";b.className="team-result"+(selected?" selected":"");
+  const logo=t.logo?`<img src="${escapeTeamText(t.logo)}" alt="">`:'<span style="width:27px;text-align:center">⚽</span>';
+  b.innerHTML=`${logo}<span><b>${escapeTeamText(t.name)}</b><small>${escapeTeamText(t.country||"Ülke bilgisi yok")}${t.national?" · Millî takım":""}</small></span>`;
+  b.onclick=()=>{SELECTED_SEARCH_TEAM=item;renderTeamResults();teamSearchStatus(t.name+" seçildi. Hangi takıma ekleneceğini seç.");};
+  root.appendChild(b);
+ });
+ $("addTeam1").disabled=!SELECTED_SEARCH_TEAM;
+ $("addTeam2").disabled=!SELECTED_SEARCH_TEAM;
+}
+async function searchTeams(){
+ const q=$("teamSearchInput").value.trim();
+ if(q.length<2){teamSearchStatus("Aramak için en az 2 karakter yaz.",true);return}
+ $("searchTeams").disabled=true;teamSearchStatus("Takımlar aranıyor…");
+ try{
+  const found=await apiGet("/teams?search="+encodeURIComponent(q));
+  SEARCHED_TEAMS=found.filter(x=>x.team&&x.team.id&&x.team.name).sort((a,b)=>a.team.name.localeCompare(b.team.name));
+  SELECTED_SEARCH_TEAM=null;renderTeamResults();
+  teamSearchStatus(SEARCHED_TEAMS.length?`${SEARCHED_TEAMS.length} takım bulundu. Listeden birini seç.`:"Eşleşen takım bulunamadı.");
+ }catch(e){
+  SEARCHED_TEAMS=[];SELECTED_SEARCH_TEAM=null;renderTeamResults();
+  teamSearchStatus("Takımlar alınamadı: "+e.message,true);
+ }finally{$("searchTeams").disabled=false}
+}
+$("searchTeams").onclick=searchTeams;
+$("teamSearchInput").addEventListener("keydown",e=>{if(e.key==="Enter")searchTeams()});
+async function addSearchedTeam(side){
+ const item=SELECTED_SEARCH_TEAM;
+ if(!item||!item.team){teamSearchStatus("Önce arama sonuçlarından bir takım seç.",true);return}
+ const t=item.team,name=t.name;
+ let teamIndex=TEAMS.findIndex(x=>API_NORM(x[0]).toLowerCase()===API_NORM(name).toLowerCase());
+ if(teamIndex<0){
+  const colors=colorForTeam(name);
+  TEAMS.push([name,colors[0],colors[1],"stripes"]);teamIndex=TEAMS.length-1;
+  ["t0","t1"].forEach(id=>$(id).add(new Option(name,String(teamIndex))));
+ }
+ API_TEAM_CACHE[name]=t.id;API_LOGO[name]=t.logo||"";
+ // Logo/arma üzerinden iki baskın renk bulunursa forma tasarımına uygula.
+ const crestColors=await extractCrestColors(t.logo||"");
+ if(crestColors){TEAMS[teamIndex][1]=crestColors[0];TEAMS[teamIndex][2]=crestColors[1];}
+ $("t"+side).value=String(teamIndex);
+ // Kadro API'si başarısız olsa bile takım seçimi ve saha yerleşimi mutlaka tamamlanır.
+ place(side);
+ render();
+ teamSearchStatus(name+" takımı eklendi. Oyuncu kadrosu ve fotoğraflar yükleniyor…");
+ try{
+  const result=await loadApiTeam(side);
+  place(side);
+  players.filter(p=>p.team===side).forEach(p=>{
+   const n=API_NUMBER[name+"|"+p.name];if(n!==undefined&&n!=="")p.num=n;
+   const pos=API_POS[name+"|"+p.name];if(pos)p.pos=pos;
+  });
+  render();
+  if(!$("photoMode").checked){$("photoMode").checked=true;render()}
+  teamSearchStatus(`✓ ${name}: ${result.count} oyuncu, ${result.photos} fotoğraf. Takım ${side+1}'e eklendi.`);
+  apiStatus(`${name} kadrosu yüklendi · ${result.count} oyuncu`);
+ }catch(e){
+  // Kadro servisi boş/erişilemez olsa da seçim kaybolmasın.
+  place(side);render();
+  teamSearchStatus(`${name} Takım ${side+1}'e eklendi; kadro/fotoğraf API'den alınamadı: ${e.message}`,true);
+ }
+}
+$("addTeam1").onclick=()=>addSearchedTeam(0);
+$("addTeam2").onclick=()=>addSearchedTeam(1);
+function apiRole(p){
+  const pos=(p.position||"").toLowerCase(), sub=(p.name||"").toLowerCase();
+  if(pos==="goalkeeper")return "K";
+  if(pos==="defender"){
+    if(/right back|right-back/.test(sub))return "R";
+    if(/left back|left-back/.test(sub))return "L";
+    return "S";
+  }
+  if(pos==="midfielder"){
+    if(/attacking|offensive/.test(sub))return "A";
+    return "O";
+  }
+  if(pos==="attacker"){
+    if(/left winger|left forward/.test(sub))return "V";
+    if(/right winger|right forward/.test(sub))return "W";
+    return "F";
+  }
+  return "O";
+}
+const API_NORM=t=>(t||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/ı/g,"i").replace(/İ/g,"I").replace(/ß/g,"ss").replace(/ø/g,"o").replace(/Ø/g,"O").replace(/[^A-Za-z0-9 ]/g," ").replace(/\s+/g," ").trim();
+const API_ALIAS={"Türkiye":"Turkey","Başakşehir":"Basaksehir"};
+async function loadApiTeam(tm){
+  const name=TEAMS[+$("t"+tm).value][0];
+  const country=({ "Galatasaray":"Turkey","Fenerbahçe":"Turkey","Beşiktaş":"Turkey","Trabzonspor":"Turkey","Başakşehir":"Turkey","Türkiye":"Turkey" })[name];
+  let teamId=API_TEAM_CACHE[name];
+  if(!teamId){
+    const term=API_NORM(API_ALIAS[name]||name);
+    // API-Football: search ile country birlikte kullanılamaz; ülkeyi sonuçtan süzüyoruz.
+    let found=await apiGet("/teams?search="+encodeURIComponent(term));
+    if(country){const f=found.filter(x=>(x.team.country||x.team.name)&&(x.team.country===country||x.team.national));if(f.length)found=f}
+    if(!found.length)throw new Error(name+" takımı API'de bulunamadı.");
+    const want=API_NORM(API_ALIAS[name]||name).toLowerCase();
+    const exact=found.find(x=>API_NORM(x.team.name).toLowerCase()===want&&!x.team.national===(name!=="Türkiye"))
+      ||found.find(x=>API_NORM(x.team.name).toLowerCase()===want)
+      ||found.find(x=>API_NORM(x.team.name).toLowerCase().includes(want))
+      ||found[0];
+    teamId=exact.team.id;API_TEAM_CACHE[name]=teamId;API_LOGO[name]=exact.team.logo||"";
+  }
+  const data=await apiGet("/players/squads?team="+teamId);
+  let all=(data.length&&data[0].players)?data[0].players:[];
+  // Bazı takımlarda squads servisi boş dönebiliyor. Oyuncu arşivi endpoint'iyle yedekle.
+  if(!all.length){
+    const seasonCandidates=[new Date().getFullYear(),new Date().getFullYear()-1];
+    for(const season of seasonCandidates){
+      try{
+        const fallback=await apiGet("/players?team="+teamId+"&season="+season+"&page=1");
+        const mapped=fallback.map(x=>{
+          const p=x.player||{},st=(x.statistics&&x.statistics[0])||{};
+          return {name:p.name,number:st.number||"",photo:p.photo||"",age:p.age||"",position:st.games?.position||""};
+        }).filter(p=>p.name);
+        if(mapped.length){all=mapped;break}
+      }catch(_){}
+    }
+  }
+  if(!all.length)throw new Error(name+" için API kadro verisi bulunamadı (takım seçimi yine de yapıldı).");
+  const roles={K:[],R:[],L:[],S:[],O:[],A:[],W:[],V:[],F:[]};
+  all.forEach(p=>{
+    const role=apiRole(p);roles[role].push(p.name);
+    API_NUMBER[name+"|"+p.name]=p.number||"";
+    PLAYER_INFO[name+"|"+p.name]={photo:p.photo||"",age:p.age||"",number:p.number||"",position:p.position||""};
+    API_POS[name+"|"+p.name]=({K:"KL",R:"SĞB",L:"SLB",S:"STP",O:"OS",A:"OOS",W:"SĞK",V:"SLK",F:"SF"})[role];
+  });
+  // Her pozisyon grubunu kadro sırasıyla kullan; boş gruplar sorun oluşturmaz.
+  SQ[name]={"KL":roles.K,"SĞB":roles.R,"SLB":roles.L,"STP":roles.S,"OS":roles.O,"OOS":roles.A,"SĞK":roles.W,"SLK":roles.V,"SF":roles.F};
+  return {name,count:all.length,photos:all.filter(p=>p.photo).length,sample:all.filter(p=>p.photo).slice(0,8)};
+}
+$("loadApi").onclick=async()=>{
+  $("loadApi").disabled=true;apiStatus("Takım kadroları API'den alınıyor…");
+  try{
+    const a=await loadApiTeam(0);const b=await loadApiTeam(1);
+    place();
+    // API'den gelen gerçek forma numaralarını sahaya uygula.
+    players.forEach(p=>{
+      if(p.team<0)return;
+      const nm=TEAMS[+$("t"+p.team).value][0],n=API_NUMBER[nm+"|"+p.name];
+      if(n!==undefined&&n!==""&&n!==null)p.num=n;
+      const pos=API_POS[nm+"|"+p.name];if(pos)p.pos=pos;
+    });
+    render();
+    apiStatus("✔ API'den yüklendi ("+new Date().toLocaleTimeString("tr-TR")+"): "+a.name+" "+a.count+" oyuncu / "+a.photos+" foto · "+b.name+" "+b.count+" oyuncu / "+b.photos+" foto.");
+    if($("photoMode")&&!$("photoMode").checked){$("photoMode").checked=true;render()}
+    const box=$("apiInfo");if(box){box.innerHTML=[a,b].map(t=>`<div style="display:flex;align-items:center;gap:6px;margin-top:8px">${API_LOGO[t.name]?`<img src="${API_LOGO[t.name]}" width="22" height="22" style="object-fit:contain">`:""}<b style="font-size:12px;color:var(--tx)">${t.name}</b><span style="font-size:11px;color:var(--muted)">API: ${t.count} oyuncu</span></div><div style="display:flex;gap:4px;margin-top:4px;flex-wrap:wrap">${t.sample.map(q=>`<img src="${q.photo}" title="${q.name}" width="30" height="30" style="border-radius:50%;object-fit:cover;border:2px solid #f4d36a;background:#eee">`).join("")}</div>`).join("")}
+  }catch(e){apiStatus("API hatası: "+e.message+" ",true)}
+  finally{$("loadApi").disabled=false}
+};
+
+let bench=[[],[]],bsel=null;
+function renderBench(){[0,1].forEach(t=>{$("bt"+t).textContent="Yedekler – "+TEAMS[+$("t"+t).value][0];$("bn"+t).innerHTML=bench[t].map((b,i)=>`<button data-t="${t}" data-i="${i}" class="${bsel&&bsel.t===t&&bsel.i===i?"on":""}">${b.name} · ${b.pos}</button>`).join("")||"<i style='font-size:12px;opacity:.6'>Bu takımın kadro verisi yok</i>"})}
+["bn0","bn1"].forEach(id=>$(id).onclick=e=>{const b=e.target.closest("button");if(!b)return;bsel={t:+b.dataset.t,i:+b.dataset.i};renderBench()});
+function roles(n,i,rows){const L=rows.length-1;if(i===0)return["KL"];if(i===1)return ROLE[n]||Array(n).fill("STP");
+ if(i===L)return n===1?["SF"]:n===2?["SF","SF"]:["SLK","SF","SĞK"];
+ if(i===L-1&&L>=4)return["SLK","OOS","SĞK"];
+ return n===2?["OS","OS"]:n===3?["OS","OS","OS"]:n===4?["SLK","OS","OS","SĞK"]:n===5?["SLK","OS","OS","OS","SĞK"]:Array(n).fill("OS")}
+function place(only){
+ players=only===undefined?[]:players.filter(p=>p.team!==only);
+ [0,1].forEach(tm=>{if(only!==undefined&&only!==tm)return;
+  const rows=FORM[$("f"+tm).value],nm=TEAMS[+$("t"+tm).value][0],sq=SQ[nm]||{},cnt={};let n=1;
+  rows.forEach((c,i)=>{const fx=.05+i*(.42/(rows.length-1));let rl=roles(c,i,rows);if(tm)rl=rl.slice().reverse();
+   for(let j=0;j<c;j++){const y=c===1?H/2:90+j*((H-180)/(c-1));let x=fx*W;if(tm)x=W-x;
+    const r=rl[j],k=cnt[r]||0;cnt[r]=k+1;
+    const pname=(sq[r]||[])[k]||"";const apiNo=API_NUMBER[nm+"|"+pname];players.push({id:tm+"_"+n,team:tm,x,y,num:(apiNo!==undefined&&apiNo!==""?apiNo:n),name:pname,pos:API_POS[nm+"|"+pname]||r});n++}});const used=players.filter(p=>p.team===tm).map(p=>p.name);bench[tm]=[];for(const r in sq)sq[r].forEach(nm=>{if(!used.includes(nm))bench[tm].push({name:nm,pos:r})});bsel=null});
+ if(!players.some(p=>p.team<0))players.push({id:"ball",team:-1,x:W/2,y:H/2});
+ sel=null;applyNames(0);applyNames(1);render()}
+function placeOld(){const f0=FORM[$("f0").value],f1=FORM[$("f1").value];players=[];
+ [[0,f0],[1,f1]].forEach(([tm,rows])=>{let n=1;rows.forEach((c,i)=>{
+  const fx=.05+i*(.42/(rows.length-1));
+  for(let j=0;j<c;j++){const y=c===1?H/2:90+j*((H-180)/(c-1));let x=fx*W;if(tm)x=W-x;
+   players.push({id:tm+"_"+n,team:tm,x,y,num:n,name:i===0?"KL":i===1?"DEF":i===rows.length-1?"FV":"OS"});n++}})});
+ players.push({id:"ball",team:-1,x:W/2,y:H/2});sel=null;applyNames(0);applyNames(1);render()}
+const SH={"Fenerbahçe":"#0b1f4b","Galatasaray":"#e30613","Beşiktaş":"#111","Real Madrid":"#fff","Man. City":"#fff","Juventus":"#111","Barcelona":"#004d98","Brezilya":"#1b4fa0"};
+function jersey(g,tm){const [nm,c1,c2,st]=TEAMS[tm];
+ el("rect",{x:-8,y:11,width:16,height:9,rx:2,fill:SH[nm]||c1,stroke:"#000","stroke-opacity":.5,"stroke-width":1},g);
+ const s=el("g",{"clip-path":"url(#sh)"},g);
+ el("rect",{x:-18,y:-15,width:36,height:30,fill:c1},s);
+ if(st==="half")el("rect",{x:-18,y:-15,width:18,height:30,fill:c2},s);
+ if(st==="stripes")for(let i=-2;i<3;i++)el("rect",{x:i*8-2.5,y:-15,width:5,height:30,fill:c2},s);
+ if(st==="solid"){el("rect",{x:-18,y:-4,width:9,height:4,fill:c2},s);el("rect",{x:9,y:-4,width:9,height:4,fill:c2},s)}
+ el("rect",{x:-18,y:-15,width:36,height:30,fill:"url(#jg)"},s);
+ el("path",{d:"M-4.5,-13Q0,-7 4.5,-13",fill:"none",stroke:c2,"stroke-width":2.6},g);
+ el("path",{d:"M-9,-14L-17,-8L-13,-1L-9,-4L-9,14L9,14L9,-4L13,-1L17,-8L9,-14Q0,-9 -9,-14Z",fill:"none",stroke:"#000","stroke-opacity":.65,"stroke-width":1.2},g)}
+function ball(e){el("ellipse",{cx:2,cy:14,rx:11,ry:3.5,fill:"#000","fill-opacity":.3},e);
+ el("circle",{r:13,fill:"url(#bg2)",stroke:"#222","stroke-width":1.2},e);
+ const c=el("g",{"clip-path":"url(#bc)"},e);
+ const pent=(x,y,r,rot)=>{let d="";for(let i=0;i<5;i++){const a=rot+i*Math.PI*2/5;d+=(i?"L":"M")+(x+r*Math.cos(a)).toFixed(1)+","+(y+r*Math.sin(a)).toFixed(1)}return d+"Z"};
+ el("path",{d:pent(0,0,4.8,-Math.PI/2),fill:"#111"},c);
+ for(let i=0;i<5;i++){const b=-Math.PI/2+i*Math.PI*2/5;
+  el("line",{x1:4.8*Math.cos(b),y1:4.8*Math.sin(b),x2:8.3*Math.cos(b),y2:8.3*Math.sin(b),stroke:"#111","stroke-width":1},c);
+  el("path",{d:pent(12.5*Math.cos(b),12.5*Math.sin(b),5,b+Math.PI),fill:"#111"},c)}}
+function applyNames(t){const L=$("n"+t).value.split("\n");players.filter(p=>p.team===t).forEach((p,i)=>{if(L[i]!==undefined&&L[i].trim())p.name=L[i].trim()})}
+function jerseyOld(g,tm,sleeves){const [,c1,c2,st]=TEAMS[tm];
+ const s=el("g",{"clip-path":"url(#sh)"},g);
+ el("rect",{x:-18,y:-15,width:36,height:30,fill:c1},s);
+ if(st==="half")el("rect",{x:-18,y:-15,width:18,height:30,fill:c2},s);
+ if(st==="stripes")for(let i=0;i<4;i++)el("rect",{x:-9+i*9-2.25+4.5,y:-15,width:4.5,height:30,fill:c2},s);
+ if(st==="solid"){el("rect",{x:-18,y:-15,width:9,height:12,fill:c2},s);el("rect",{x:9,y:-15,width:9,height:12,fill:c2},s)}
+ el("path",{d:"M-9,-14L-17,-8L-13,-1L-9,-4L-9,14L9,14L9,-4L13,-1L17,-8L9,-14Q0,-9 -9,-14Z",fill:"none",stroke:"#000","stroke-opacity":".6","stroke-width":1.2},g)}
+function lum(h){const n=parseInt(h.slice(1),16);return ((n>>16)*.3+((n>>8)&255)*.6+(n&255)*.1)}
+function render(){pitch();renderBench();document.querySelectorAll("pattern.hz").forEach(x=>x.remove());const d=$("dr");d.innerHTML="";
+ draw.forEach((s,i)=>{const col=s.color;let e;
+  if(s.type==="zone"){const pp=el("pattern",{id:"hz"+i,class:"hz",width:12,height:12,patternUnits:"userSpaceOnUse",patternTransform:"rotate(45)"},document.querySelector("defs"));el("rect",{width:12,height:12,fill:col,"fill-opacity":.16},pp);el("rect",{width:6,height:12,fill:col,"fill-opacity":.75},pp);e=el("rect",{x:Math.min(s.a[0],s.b[0]),y:Math.min(s.a[1],s.b[1]),width:Math.abs(s.a[0]-s.b[0]),height:Math.abs(s.a[1]-s.b[1]),fill:"url(#hz"+i+")",stroke:col,"stroke-width":4},d)}
+  else if(s.type==="text")e=el("text",{x:s.a[0],y:s.a[1],fill:col,"font-size":26,"font-weight":700,stroke:"#000","stroke-width":.6,"text-anchor":"middle"},d),e.textContent=s.t;
+  else{const p=s.pts;e=el("polyline",{points:p.map(q=>q.join(",")).join(" "),fill:"none",stroke:col,"stroke-width":5,"stroke-linecap":"round","stroke-linejoin":"round","stroke-dasharray":s.type==="dash"?"14 10":"",...(s.type!=="line"?{"marker-end":"url(#ah)"}:{})},d)}
+  e.style.cursor=tool==="erase"?"pointer":"";
+  e.addEventListener("pointerdown",ev=>{if(tool==="erase"){ev.stopPropagation();draw.splice(i,1);render()}})});
+ const g=$("pl");g.innerHTML="";
+ // Seçili iki takımın logolarını sahanın üst köşelerinde göster.
+ [0,1].forEach(side=>{
+  const teamName=TEAMS[+$("t"+side).value][0],logo=API_LOGO[teamName];
+  if(!logo)return;
+  const x=side===0?72:W-72,y=72;
+  const badge=el("g",{},g);
+  el("circle",{cx:x,cy:y,r:34,fill:"#ffffff",stroke:"#f4d36a","stroke-width":3},badge);
+  el("image",{x:x-27,y:y-27,width:54,height:54,href:logo,preserveAspectRatio:"xMidYMid meet"},badge);
+ });
+ players.forEach(p=>{const e=el("g",{transform:`translate(${p.x},${p.y})`,style:"cursor:grab"},g);e.dataset.id=p.id;
+  if(p.team<0){ball(e);return}
+  el("ellipse",{cx:0,cy:28,rx:20,ry:5,fill:"#000","fill-opacity":.3},e);
+  const teamName=TEAMS[+$("t"+p.team).value][0];
+  const info=PLAYER_INFO[teamName+"|"+p.name];
+  if($("photoMode")&&$("photoMode").checked&&info&&info.photo){
+   el("circle",{cx:0,cy:0,r:24,fill:"#f5f5f5",stroke:"#f4d36a","stroke-width":2.5},e);
+   el("image",{x:-22,y:-22,width:44,height:44,href:info.photo,preserveAspectRatio:"xMidYMid slice","clip-path":"url(#playerPhotoClip)"},e);
+  }else{
+   jersey(el("g",{transform:"scale(1.3)"},e),+$("t"+p.team).value);
+   el("text",{y:11,"text-anchor":"middle","font-size":21,"font-weight":800,fill:"#fff",stroke:"#000","stroke-width":3.5,"paint-order":"stroke"},e).textContent=p.num;
+  }
+  {const a=p.name||"",b=p.pos||"";if(a||b){
+   const nameSize=a.length>20?13.5:a.length>14?14.5:16;
+   const w=Math.min(250,Math.max(a.length*(nameSize*.58),b.length*8)+22),h=a&&b?39:22;
+   el("rect",{x:-w/2,y:33,width:w,height:h,rx:9,fill:"#0b0f0d","fill-opacity":.88},e);
+   if(a)el("text",{y:50,"text-anchor":"middle","font-size":nameSize,"font-weight":750,fill:"#fff"},e).textContent=a;
+   if(b)el("text",{y:a?66:50,"text-anchor":"middle","font-size":12,"font-weight":700,fill:"#ffd54a"},e).textContent=b;
+  }}
+  if(sel===p.id)el("circle",{r:34,fill:"none",stroke:"#fff","stroke-width":2.5,"stroke-dasharray":"5 4"},e)})}
+const svg=$("b");
+function pt(e){const q=svg.createSVGPoint();q.x=e.clientX;q.y=e.clientY;const r=q.matrixTransform(svg.getScreenCTM().inverse());return [Math.round(r.x),Math.round(r.y)]}
+let cur=null,drag=null;
+svg.addEventListener("pointerdown",e=>{const t=e.target.closest("[data-id]"),c=$("col").value,p=pt(e);
+ if(tool==="move"&&t){const pl=players.find(x=>x.id===t.dataset.id);drag={pl,el:t,dx:p[0]-pl.x,dy:p[1]-pl.y,moved:false};svg.setPointerCapture(e.pointerId);return}
+ if(tool==="move"||tool==="erase")return;
+ svg.setPointerCapture(e.pointerId);
+ if(tool==="text"){draw.push({type:"text",a:p,t:$("txt").value||"•",color:c});render();return}
+ cur=tool==="zone"?{type:"zone",a:p,b:p,color:c}:{type:tool,pts:[p],color:c};draw.push(cur);render()});
+svg.addEventListener("pointermove",e=>{const p=pt(e);
+ if(drag){drag.moved=true;drag.pl.x=Math.max(10,Math.min(W-10,p[0]-drag.dx));drag.pl.y=Math.max(10,Math.min(H-10,p[1]-drag.dy));drag.el.setAttribute("transform",`translate(${drag.pl.x},${drag.pl.y})`);return}
+ if(!cur)return;
+ if(cur.type==="zone")cur.b=p;
+ else if(cur.type==="line")cur.pts=[cur.pts[0],p];
+ else{const l=cur.pts[cur.pts.length-1];if(Math.hypot(p[0]-l[0],p[1]-l[1])>8)cur.pts.push(p)}
+ render()});
+function up(){if(drag){if(!drag.moved&&drag.pl.team>=0&&bsel&&bsel.t===drag.pl.team){const L=bench[bsel.t],b=L[bsel.i],o={name:drag.pl.name,pos:drag.pl.pos};drag.pl.name=b.name;drag.pl.pos=b.pos;if(o.name)L[bsel.i]=o;else L.splice(bsel.i,1);bsel=null}if(!drag.moved&&drag.pl.team>=0){sel=drag.pl.id;$("pn").value=drag.pl.num;$("pname").value=drag.pl.name}drag=null;render()}
+ if(cur){if(cur.pts&&cur.pts.length<2||cur.type==="zone"&&cur.a[0]===cur.b[0])draw.pop();cur=null;render()}}
+svg.addEventListener("pointerup",up);svg.addEventListener("pointercancel",up);
+$("pn").oninput=()=>{const p=players.find(x=>x.id===sel);if(p){p.num=$("pn").value;render()}};
+$("pname").oninput=()=>{const p=players.find(x=>x.id===sel);if(p){p.name=$("pname").value;render()}};
+$("t0").onchange=()=>place(0);$("t1").onchange=()=>place(1);$("f0").onchange=()=>place(0);$("f1").onchange=()=>place(1);
+$("apply").onclick=()=>place();
+$("photoMode").onchange=()=>render();$("n0").oninput=()=>{applyNames(0);render()};$("n1").oninput=()=>{applyNames(1);render()};
+$("flip").onclick=()=>{const a=$("t0").value;$("t0").value=$("t1").value;$("t1").value=a;render()};
+document.documentElement.dataset.theme="dark";
+place();
+</script></body></html>
